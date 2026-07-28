@@ -26,7 +26,6 @@
     { "$ref": "#/$defs/numeric" },
     { "$ref": "#/$defs/toggle" },
     { "$ref": "#/$defs/ranking" },
-    { "$ref": "#/$defs/confirmation" },
     { "$ref": "#/$defs/date" },
     { "$ref": "#/$defs/file_upload" },
     { "$ref": "#/$defs/color" },
@@ -140,10 +139,6 @@
     "ranking": {
       "if": { "properties": { "type": { "const": "ranking" } }, "required": ["type"] },
       "then": { "required": ["question", "items"], "properties": { "question": { "type": "string" }, "items": { "$ref": "#/$defs/stringArray" } } }
-    },
-    "confirmation": {
-      "if": { "properties": { "type": { "const": "confirmation" } }, "required": ["type"] },
-      "then": { "required": ["message"], "properties": { "message": { "type": "string" }, "confirm_label": { "type": "string" }, "cancel_label": { "type": "string" } } }
     },
     "date": {
       "if": { "properties": { "type": { "const": "date" } }, "required": ["type"] },

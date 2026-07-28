@@ -114,13 +114,6 @@ const blocks: BlockCard[] = [
     visual: "progress",
   },
   {
-    name: "confirmation",
-    alias: "approve or cancel",
-    category: "input",
-    description: "A deliberate acknowledgement with explicit action labels.",
-    visual: "toggle",
-  },
-  {
     name: "date",
     alias: "time pick",
     category: "input",

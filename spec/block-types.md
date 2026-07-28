@@ -51,7 +51,6 @@ Validation rules:
 | `numeric` | `question` | `min`, `max`, `step` |
 | `toggle` | `question` | `default_value` |
 | `ranking` | `question`, `items` |  |
-| `confirmation` | `message` | `confirm_label`, `cancel_label` |
 | `date` | `question` | `default_value`, `min_date`, `max_date` |
 | `file_upload` | `question` | `accept` |
 | `color` | `question` | `default_value` |

@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moves.md/schemas/block.schema.json",
+  "title": "Move Block",
+  "description": "A typed block inside a Move. Encode all integer fields as whole-number JSON tokens without decimal points or exponents.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "on_response": {
+      "type": "object",
+      "required": ["mode", "callback"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["immediate", "deferred"] },
+        "callback": { "$ref": "#/$defs/callbackTarget" }
+      }
+    },
+    "weight": { "type": "integer", "description": "Optional layout weight (1 to 12 recommended). Whole digits only, with no decimal point or exponent." },
+    "id": { "type": "string" },
+    "type": { "type": "string", "minLength": 1 },
+    "required": { "type": "boolean" }
+  },
+  "allOf": [
+    { "$ref": "#/$defs/text", "x-category": "Content" },
+    { "$ref": "#/$defs/image", "x-category": "Content" },
+    { "$ref": "#/$defs/images", "x-category": "Content" },
+    { "$ref": "#/$defs/video", "x-category": "Content" },
+    { "$ref": "#/$defs/audio", "x-category": "Content" },
+    { "$ref": "#/$defs/code", "x-category": "Content" },
+    { "$ref": "#/$defs/file", "x-category": "Content" },
+    { "$ref": "#/$defs/data", "x-category": "Content" },
+    { "$ref": "#/$defs/terminal", "x-category": "Content" },
+    { "$ref": "#/$defs/copyable", "x-category": "Content" },
+    { "$ref": "#/$defs/info", "x-category": "Content" },
+    { "$ref": "#/$defs/choice", "x-category": "Input" },
+    { "$ref": "#/$defs/multi_choice", "x-category": "Input" },
+    { "$ref": "#/$defs/freeform", "x-category": "Input" },
+    { "$ref": "#/$defs/numeric", "x-category": "Input" },
+    { "$ref": "#/$defs/toggle", "x-category": "Input" },
+    { "$ref": "#/$defs/ranking", "x-category": "Input" },
+    { "$ref": "#/$defs/date", "x-category": "Input" },
+    { "$ref": "#/$defs/file_upload", "x-category": "Input" },
+    { "$ref": "#/$defs/color", "x-category": "Input" },
+    { "$ref": "#/$defs/secret", "x-category": "Input" },
+    { "$ref": "#/$defs/rating", "x-category": "Input" },
+    { "$ref": "#/$defs/native_view", "x-category": "Input" },
+    { "$ref": "#/$defs/url", "x-category": "Reference" },
+    { "$ref": "#/$defs/file_path", "x-category": "Reference" },
+    { "$ref": "#/$defs/graph_node", "x-category": "Reference" },
+    { "$ref": "#/$defs/location", "x-category": "Reference" },
+    { "$ref": "#/$defs/datetime", "x-category": "Reference" },
+    { "$ref": "#/$defs/person", "x-category": "Reference" },
+    { "$ref": "#/$defs/snippet", "x-category": "Reference" },
+    { "$ref": "#/$defs/excerpt", "x-category": "Reference" },
+    { "$ref": "#/$defs/diff", "x-category": "Delta" },
+    { "$ref": "#/$defs/before_after", "x-category": "Delta" },
+    { "$ref": "#/$defs/side_by_side", "x-category": "Delta" },
+    { "$ref": "#/$defs/timeline", "x-category": "Delta" },
+    { "$ref": "#/$defs/warning", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/alert", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/progress", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/urgency", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/expiration", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/section", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/executable", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/row", "x-category": "Signal and layout" },
+    { "$ref": "#/$defs/column", "x-category": "Signal and layout" }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "callbackTarget": {
+      "type": "object",
+      "oneOf": [
+        {"$ref": "#/$defs/leafCallback"},
+        {
+          "required": ["type", "callbacks"],
+          "properties": {
+            "type": {"const": "compose"},
+            "callbacks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/leafCallback"}}
+          }
+        }
+      ]
+    },
+    "leafCallback": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["type", "command", "payload_template"],
+          "properties": {
+            "type": {"const": "cli"},
+            "command": {"type": "string"},
+            "payload_template": {"type": "object"}
+          }
+        },
+        {
+          "required": ["type", "operations"],
+          "properties": {
+            "type": {"const": "graph"},
+            "operations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/graphOperation"}}
+          }
+        },
+        {
+          "required": ["type", "url"],
+          "properties": {
+            "type": {"const": "http"},
+            "url": {"type": "string"},
+            "method": {"type": "string", "pattern": "^([Gg][Ee][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Uu][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee])$"},
+            "headers": {"type": "object", "additionalProperties": {"type": "string"}},
+            "body_template": {"type": "string"},
+            "timeout_seconds": {"type": "integer", "description": "Whole digits only, with no decimal point or exponent.", "minimum": 1, "maximum": 120}
+          }
+        },
+        {
+          "required": ["type", "target"],
+          "properties": {
+            "type": {"const": "launch"},
+            "target": {"type": "string", "minLength": 1, "pattern": "\\S"}
+          }
+        },
+        {
+          "required": ["type", "code", "external_functions"],
+          "properties": {
+            "type": {"const": "monty"},
+            "code": {"type": "string"},
+            "external_functions": {"$ref": "#/$defs/stringArray"}
+          }
+        },
+        {
+          "required": ["type", "command"],
+          "properties": {
+            "type": {"const": "shell"},
+            "command": {"type": "string"},
+            "working_directory": {"type": "string"},
+            "shell": {"type": "string"},
+            "timeout_seconds": {"type": "integer", "description": "Whole digits only, with no decimal point or exponent.", "minimum": 1, "maximum": 600}
+          }
+        }
+      ]
+    },
+    "graphOperation": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["op", "kind", "id", "name"],
+          "properties": {
+            "op": {"const": "create_node"},
+            "kind": {"type": "string"},
+            "id": {"type": "string"},
+            "name": {"type": "string"}
+          }
+        },
+        {
+          "required": ["op", "id", "entry_type", "title", "content", "about"],
+          "properties": {
+            "op": {"const": "create_entry"},
+            "id": {"type": "string"},
+            "entry_type": {"type": "string"},
+            "title": {"type": "string"},
+            "content": {"type": "string"},
+            "about": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+          }
+        },
+        {
+          "required": ["op", "from_id", "to_id", "edge_type"],
+          "properties": {
+            "op": {"const": "add_edge"},
+            "from_id": {"type": "string"},
+            "to_id": {"type": "string"},
+            "edge_type": {"type": "string"}
+          }
+        },
+        {
+          "required": ["op", "id", "fields"],
+          "properties": {
+            "op": {"const": "update_node"},
+            "id": {"type": "string"},
+            "fields": {"type": "object"}
+          }
+        },
+        {
+          "required": ["op", "id"],
+          "properties": {
+            "op": {"const": "delete_node"},
+            "id": {"type": "string"}
+          }
+        }
+      ]
+    },
+    "imageEntry": {
+      "anyOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" }, "caption": { "type": "string" },
+            "label": { "type": "string" }, "alt": { "type": "string" },
+            "ref": { "type": "string" }, "uri": { "type": "string" },
+            "content_ref": { "type": "string" }, "contentRef": { "type": "string" },
+            "content_uri": { "type": "string" }, "contentUri": { "type": "string" }
+          },
+          "anyOf": [
+            { "required": ["ref"], "properties": { "ref": { "pattern": "\\S" } } },
+            { "required": ["content_ref"], "properties": { "content_ref": { "pattern": "\\S" } } },
+            { "required": ["contentRef"], "properties": { "contentRef": { "pattern": "\\S" } } },
+            { "required": ["content_uri"], "properties": { "content_uri": { "pattern": "\\S" } } },
+            { "required": ["contentUri"], "properties": { "contentUri": { "pattern": "\\S" } } },
+            { "required": ["uri"], "properties": { "uri": { "pattern": "\\S" } } }
+          ]
+        }
+      ]
+    },
+    "images": {
+      "if": { "properties": { "type": { "enum": ["images", "gallery", "image_group"] } }, "required": ["type"] },
+      "x-aliases": ["gallery", "image_group"],
+      "then": {
+        "properties": {
+          "images": { "type": "array", "items": { "$ref": "#/$defs/imageEntry" } },
+          "items": { "type": "array", "items": { "$ref": "#/$defs/imageEntry" } },
+          "caption": { "type": "string" }, "description": { "type": "string" }
+        }
+      }
+    },
+    "optionLabel": { "type": "string", "maxLength": 280 },
+    "choiceOption": {
+      "anyOf": [
+        { "$ref": "#/$defs/optionLabel" },
+        {
+          "type": "object",
+          "required": ["label"],
+          "properties": {
+            "label": { "$ref": "#/$defs/optionLabel" },
+            "image": { "type": "string" }, "image_ref": { "type": "string" },
+            "ref": { "type": "string" }, "content_ref": { "type": "string" }, "content_uri": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "timelineEvent": {
+      "type": "object",
+      "required": ["timestamp", "label"],
+      "properties": {
+        "id": { "type": "string" }, "timestamp": { "type": "string" },
+        "label": { "type": "string" }, "description": { "type": "string" }
+      }
+    },
+    "textHighlight": {
+      "type": "object",
+      "properties": {
+        "start": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "end": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." },
+        "start_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "end_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." },
+        "match": { "type": "string" }, "style": { "type": "string" }
+      }
+    },
+    "info": {"if": {"properties": {"type": {"const": "info"}}, "required": ["type"]}, "then": {"required": ["content"], "properties": {"content": {"type": "string"}, "label": {"type": "string"}}}},
+    "row": {"if": {"properties": {"type": {"const": "row"}}, "required": ["type"]}, "then": {"required": ["children"], "properties": {"children": {"type": "array", "items": {"$ref": "#"}}}}},
+    "column": {"if": {"properties": {"type": {"const": "column"}}, "required": ["type"]}, "then": {"required": ["children"], "properties": {"children": {"type": "array", "items": {"$ref": "#"}}}}},
+    "stringArray": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "condition": {
+      "type": "object",
+      "required": ["block_id", "operator", "value"],
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1 },
+        "operator": { "enum": ["eq", "neq", "contains", "not_contains"] },
+        "value": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "text": {
+      "if": { "properties": { "type": { "const": "text" } }, "required": ["type"] },
+      "then": { "required": ["content"], "properties": { "content": { "type": "string" } } }
+    },
+    "image": {
+      "if": { "properties": { "type": { "const": "image" } }, "required": ["type"] },
+      "then": { "required": ["ref"], "properties": { "ref": { "type": "string" }, "caption": { "type": "string" }, "alt": { "type": "string" } } }
+    },
+    "video": {
+      "if": { "properties": { "type": { "const": "video" } }, "required": ["type"] },
+      "then": { "required": ["ref"], "properties": { "ref": { "type": "string" }, "caption": { "type": "string" } } }
+    },
+    "audio": {
+      "if": { "properties": { "type": { "const": "audio" } }, "required": ["type"] },
+      "then": { "required": ["ref"], "properties": { "ref": { "type": "string" }, "caption": { "type": "string" } } }
+    },
+    "code": {
+      "if": { "properties": { "type": { "const": "code" } }, "required": ["type"] },
+      "then": { "required": ["content"], "properties": { "content": { "type": "string" }, "language": { "type": "string" } } }
+    },
+    "file": {
+      "if": { "properties": { "type": { "const": "file" } }, "required": ["type"] },
+      "then": { "required": ["ref", "filename"], "properties": { "ref": { "type": "string" }, "filename": { "type": "string" } } }
+    },
+    "data": {
+      "if": { "properties": { "type": { "const": "data" } }, "required": ["type"] },
+      "then": {
+        "required": ["rows"],
+        "properties": {
+          "headers": { "$ref": "#/$defs/stringArray" },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "terminal": {
+      "if": { "properties": { "type": { "const": "terminal" } }, "required": ["type"] },
+      "then": { "required": ["content"], "properties": { "content": { "type": "string" } } }
+    },
+    "copyable": {
+      "if": { "properties": { "type": { "const": "copyable" } }, "required": ["type"] },
+      "then": { "required": ["content"], "properties": { "verbatim": { "type": "boolean" }, "label": { "type": "string" }, "content": { "type": "string" } } }
+    },
+    "choice": {
+      "if": { "properties": { "type": { "const": "choice" } }, "required": ["type"] },
+      "then": { "required": ["question", "options"], "properties": { "question": { "type": "string" }, "options": { "type": "array", "items": { "$ref": "#/$defs/choiceOption" } }, "default_option": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." } } }
+    },
+    "multi_choice": {
+      "if": { "properties": { "type": { "const": "multi_choice" } }, "required": ["type"] },
+      "then": { "required": ["question", "options"], "properties": { "question": { "type": "string" }, "options": { "type": "array", "items": { "$ref": "#/$defs/optionLabel" } }, "default_options": { "type": "array", "items": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." } } } }
+    },
+    "freeform": {
+      "if": { "properties": { "type": { "const": "freeform" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "placeholder": { "type": "string" } } }
+    },
+    "numeric": {
+      "if": { "properties": { "type": { "const": "numeric" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "min": { "type": "number" }, "max": { "type": "number" }, "step": { "type": "number" } } }
+    },
+    "toggle": {
+      "if": { "properties": { "type": { "const": "toggle" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "default_value": { "type": "boolean" } } }
+    },
+    "ranking": {
+      "if": { "properties": { "type": { "const": "ranking" } }, "required": ["type"] },
+      "then": { "required": ["question", "items"], "properties": { "question": { "type": "string" }, "items": { "$ref": "#/$defs/stringArray" } } }
+    },
+    "date": {
+      "if": { "properties": { "type": { "const": "date" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "default_value": { "type": "string" }, "min_date": { "type": "string" }, "max_date": { "type": "string" } } }
+    },
+    "file_upload": {
+      "if": { "properties": { "type": { "const": "file_upload" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "accept": { "$ref": "#/$defs/stringArray" } } }
+    },
+    "color": {
+      "if": { "properties": { "type": { "const": "color" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "default_value": { "type": "string" } } }
+    },
+    "secret": {
+      "if": { "properties": { "type": { "const": "secret" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "placeholder": { "type": "string" } } }
+    },
+    "rating": {
+      "if": { "properties": { "type": { "const": "rating" } }, "required": ["type"] },
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "max": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "default_option": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." } } }
+    },
+    "native_view": {
+      "if": { "properties": { "type": { "const": "native_view" } }, "required": ["type"] },
+      "then": { "required": ["id"], "properties": { "id": { "type": "string", "minLength": 1 } } }
+    },
+    "url": {
+      "if": { "properties": { "type": { "const": "url" } }, "required": ["type"] },
+      "then": { "required": ["href"], "properties": { "href": { "type": "string" }, "label": { "type": "string" }, "description": { "type": "string" } } }
+    },
+    "file_path": {
+      "if": { "properties": { "type": { "const": "file_path" } }, "required": ["type"] },
+      "then": { "required": ["path"], "properties": { "path": { "type": "string" }, "exists": { "type": "boolean" } } }
+    },
+    "graph_node": {
+      "if": { "properties": { "type": { "const": "graph_node" } }, "required": ["type"] },
+      "then": { "required": ["node_type", "node_id"], "properties": { "node_type": { "type": "string" }, "node_id": { "type": "string" } } }
+    },
+    "location": {
+      "if": { "properties": { "type": { "const": "location" } }, "required": ["type"] },
+      "then": { "required": ["lat", "lng"], "properties": { "lat": { "type": "number" }, "lng": { "type": "number" }, "label": { "type": "string" } } }
+    },
+    "datetime": {
+      "if": { "properties": { "type": { "const": "datetime" } }, "required": ["type"] },
+      "then": { "required": ["iso"], "properties": { "iso": { "type": "string" }, "label": { "type": "string" } } }
+    },
+    "person": {
+      "if": { "properties": { "type": { "const": "person" } }, "required": ["type"] },
+      "then": { "required": ["name"], "properties": { "name": { "type": "string" }, "role": { "type": "string" }, "avatar": { "type": "string" } } }
+    },
+    "snippet": {
+      "if": { "properties": { "type": { "const": "snippet" } }, "required": ["type"] },
+      "then": { "required": ["path", "content"], "properties": { "path": { "type": "string" }, "content": { "type": "string" }, "start_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "end_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "language": { "type": "string" }, "highlights": { "type": "array", "items": { "$ref": "#/$defs/textHighlight" } } } }
+    },
+    "excerpt": {
+      "if": { "properties": { "type": { "const": "excerpt" } }, "required": ["type"] },
+      "then": { "required": ["content", "source"], "properties": { "content": { "type": "string" }, "source": { "type": "string" }, "source_url": { "type": "string" }, "highlights": { "type": "array", "items": { "$ref": "#/$defs/textHighlight" } } } }
+    },
+    "diff": {
+      "if": { "properties": { "type": { "const": "diff" } }, "required": ["type"] },
+      "then": { "required": ["before", "after"], "properties": { "before": { "type": "string" }, "after": { "type": "string" }, "filename": { "type": "string" }, "language": { "type": "string" } } }
+    },
+    "before_after": {
+      "if": { "properties": { "type": { "const": "before_after" } }, "required": ["type"] },
+      "then": { "anyOf": [{ "required": ["before", "after"] }, { "required": ["before_image"] }, { "required": ["after_image"] }], "properties": { "before": { "type": "string" }, "after": { "type": "string" }, "before_image": { "type": "string" }, "after_image": { "type": "string" }, "label": { "type": "string" } } }
+    },
+    "side_by_side": {
+      "if": { "properties": { "type": { "const": "side_by_side" } }, "required": ["type"] },
+      "then": { "required": ["left", "right"], "properties": { "left": { "type": "string" }, "right": { "type": "string" }, "left_label": { "type": "string" }, "right_label": { "type": "string" } } }
+    },
+    "timeline": {
+      "if": { "properties": { "type": { "const": "timeline" } }, "required": ["type"] },
+      "then": { "required": ["events"], "properties": { "events": { "type": "array", "items": { "$ref": "#/$defs/timelineEvent" } } } }
+    },
+    "warning": {
+      "if": { "properties": { "type": { "const": "warning" } }, "required": ["type"] },
+      "then": { "required": ["message"], "properties": { "message": { "type": "string" } } }
+    },
+    "alert": {
+      "if": { "properties": { "type": { "const": "alert" } }, "required": ["type"] },
+      "then": { "required": ["message"], "properties": { "message": { "type": "string" }, "severity": { "type": "string", "enum": ["info", "warning", "error", "critical"] } } }
+    },
+    "progress": {
+      "if": { "properties": { "type": { "const": "progress" } }, "required": ["type"] },
+      "then": { "required": ["value"], "properties": { "value": { "type": "number" }, "max": { "type": "number" }, "label": { "type": "string" } } }
+    },
+    "urgency": {
+      "if": { "properties": { "type": { "const": "urgency" } }, "required": ["type"] },
+      "then": { "required": ["level"], "properties": { "level": { "type": "string", "enum": ["low", "medium", "high", "critical"] }, "message": { "type": "string" } } }
+    },
+    "expiration": {
+      "if": { "properties": { "type": { "const": "expiration" } }, "required": ["type"] },
+      "then": { "required": ["expires_at"], "properties": { "expires_at": { "type": "string" }, "message": { "type": "string" } } }
+    },
+    "section": {
+      "if": { "properties": { "type": { "const": "section" } }, "required": ["type"] },
+      "then": {
+        "required": ["children", "label"],
+        "properties": {
+          "children": { "type": "array", "items": { "$ref": "https://moves.md/schemas/block.schema.json" } },
+          "label": { "type": "string" },
+          "collapsible": { "type": "boolean" },
+          "collapsed": { "type": "boolean" },
+          "condition": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    "executable": {
+      "if": { "properties": { "type": { "const": "executable" } }, "required": ["type"] },
+      "then": {
+        "required": ["label"],
+        "properties": {
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "command": { "type": "string" },
+          "condition": { "type": "string" },
+          "shell": { "type": "string" },
+          "working_directory": { "type": "string" },
+          "timeout_seconds": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent.", "minimum": 1, "maximum": 600 },
+          "strategy": { "enum": ["sequence", "parallel"] },
+          "approve_children": { "enum": ["auto", "yes", "no"] },
+          "children": { "type": "array", "items": { "$ref": "https://moves.md/schemas/block.schema.json" } }
+        },
+        "dependentRequired": {
+          "strategy": ["children"],
+          "approve_children": ["children"]
+        },
+        "not": {
+          "required": ["command", "children"]
+        }
+      }
+    }
+  }
+}

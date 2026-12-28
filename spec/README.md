@@ -1,6 +1,6 @@
 # Move Protocol Specification
 
-Current draft: [2026-05-02](2026-05-02.md).
+Current revision: [2027-01-01](2027-01-01.md).
 
 Supporting documents:
 

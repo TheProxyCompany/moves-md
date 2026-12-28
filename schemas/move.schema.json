@@ -2,13 +2,30 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://moves.md/schemas/move.schema.json",
   "title": "Move",
-  "description": "A durable artifact asking for human judgment.",
+  "description": "Open format for human-directed agent work.",
   "type": "object",
-  "required": ["id", "source", "status", "title", "lede", "context", "blocks", "created_at"],
+  "required": [
+    "id",
+    "source",
+    "status",
+    "title",
+    "lede",
+    "context",
+    "blocks",
+    "created_at"
+  ],
   "properties": {
+    "protocol_version": {
+      "type": "string",
+      "description": "Optional dated protocol revision (YYYY-MM-DD).",
+      "examples": [
+        "2027-01-01"
+      ]
+    },
     "id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Unique Move identifier."
     },
     "source": {
       "type": "string",
@@ -18,39 +35,112 @@
     "status": {
       "type": "string",
       "minLength": 1,
-      "description": "Current Move state. This draft does not define status values."
+      "description": "Ordinary Moves accept any nonempty status string. Owner approval sends accept only the listed resolution values."
     },
     "title": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Short headline."
     },
     "lede": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "The decision at hand."
     },
     "context": {
-      "type": "string"
+      "type": "string",
+      "description": "Background for the decision."
     },
     "blocks": {
       "type": "array",
       "items": {
         "$ref": "https://moves.md/schemas/block.schema.json"
-      }
+      },
+      "description": "Ordered evidence and controls."
     },
     "created_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Creation time."
     },
     "made_by": {
-      "type": "string"
+      "type": "string",
+      "description": "Actor who resolved the Move."
     },
     "made_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Resolution time."
     },
     "response": {
-      "type": ["object", "array", "string", "number", "boolean", "null"]
+      "type": [
+        "object",
+        "array",
+        "string",
+        "number",
+        "boolean",
+        "null"
+      ],
+      "description": "Human input keyed by block identifier."
+    },
+    "agent_id": {
+      "type": "string",
+      "description": "Identifier of the agent that proposed the Move."
+    },
+    "quick_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Short suggested feedback prompts shown beside the Move."
+    },
+    "resolve_label": {
+      "type": "string",
+      "description": "Primary action button label for resolving the Move."
+    },
+    "has_on_resolve": {
+      "type": "boolean",
+      "description": "Signals that a resolve-time callback runs when the Move is made."
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Life Map subjects."
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "x-protocol-version": "2027-01-01",
+  "x-status-model": {
+    "canonical": [
+      "pending",
+      "active",
+      "made",
+      "rejected",
+      "later",
+      "failed",
+      "feedback"
+    ],
+    "aliases": {
+      "completed": "made",
+      "done": "made",
+      "deferred": "later",
+      "held": "later"
+    },
+    "terminal": [
+      "made",
+      "rejected"
+    ],
+    "callbacks": [
+      "made"
+    ],
+    "approval": [
+      "made",
+      "rejected",
+      "later",
+      "deferred",
+      "held"
+    ]
+  }
 }

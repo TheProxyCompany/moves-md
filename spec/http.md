@@ -1,6 +1,6 @@
 # Move Protocol HTTP Transport
 
-Status: draft.
+Protocol version: 2027-01-01.
 
 The Move Protocol is transport independent. HTTP is the reference transport for interoperability.
 
@@ -15,8 +15,8 @@ Returns the protocol version and endpoint paths.
 ```json
 {
   "protocol": "moves",
-  "current_version": "2026-05-02",
-  "versions": ["2026-05-02"],
+  "current_version": "2027-01-01",
+  "versions": ["2027-01-01"],
   "endpoints": {
     "moves": "/moves",
     "events": "/events",
@@ -71,4 +71,4 @@ Replay is optional. A server that does not support replay should report `"events
 
 A server may deliver the same Event object to a registered webhook URL.
 
-Webhook registration, authentication, retries, and delivery receipts are outside the current draft.
+Webhook registration, authentication, retries, and delivery receipts are outside the current revision.

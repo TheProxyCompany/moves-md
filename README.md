@@ -1,6 +1,6 @@
 # MOVES.md
 
-MOVES.md is a protocol for human approval of agent-proposed work.
+Open format for human-directed agent work.
 
 Systems produce Moves when they need a human decision. A human acts on a Move. That action emits an Event. A Listener receives the Event and decides how to continue.
 
@@ -18,7 +18,7 @@ The Move owns the human decision boundary. It does not own the downstream work a
 
 ## Protocol
 
-The normative draft lives in [spec/2026-05-02.md](spec/2026-05-02.md).
+The current specification lives in [spec/2027-01-01.md](spec/2027-01-01.md).
 
 Supporting documents:
 

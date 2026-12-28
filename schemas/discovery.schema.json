@@ -10,6 +10,7 @@
       "const": "moves"
     },
     "current_version": {
+      "examples": ["2027-01-01"],
       "type": "string"
     },
     "versions": {

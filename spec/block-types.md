@@ -1,10 +1,12 @@
 # Move Block Types
 
-Status: draft.
+Protocol version: 2027-01-01.
 
-This document is the source of truth for Move block types in the public Move Protocol draft.
+The [block schema](../schemas/block.schema.json) defines block types.
 
 ## Block Shape
+
+Encode every integer field as a whole-number JSON token without decimal points or exponents (for example `1`, not `1.0` or `1e0`). JSON Schema checks the numeric value, but Grand Central also checks the token format for fields such as `timeout_seconds`.
 
 Every block must be a JSON object with a `type` string.
 
@@ -16,6 +18,7 @@ Any block may include:
 | --- | --- |
 | `id` | Stable block id. Required when response data needs to refer to this block. |
 | `type` | Block type. Required. |
+| `weight` | Optional layout weight. The schema accepts any integer; 1 to 12 is recommended. |
 | `required` | Boolean marker for human input requirements. |
 
 Receivers must ignore unknown fields.
@@ -24,9 +27,13 @@ Renderers should tolerate unknown block types.
 
 ## Content Blocks
 
+An empty gallery is valid. Entries are strings or objects with a nonblank `ref`, `content_ref`, `contentRef`, `content_uri`, `contentUri` or `uri`.
+
 | Type | Required fields | Optional fields |
 | --- | --- | --- |
 | `text` | `content` |  |
+| `images` | | `images` or `items`, `caption`, `description`; aliases `gallery`, `image_group` |
+| `info` | `content` | `label` |
 | `image` | `ref` | `caption`, `alt` |
 | `video` | `ref` | `caption` |
 | `audio` | `ref` | `caption` |
@@ -34,7 +41,7 @@ Renderers should tolerate unknown block types.
 | `file` | `ref`, `filename` |  |
 | `data` | `rows` | `headers` |
 | `terminal` | `content` |  |
-| `copyable` | `content` | `label` |
+| `copyable` | `content` | `label`, `verbatim` |
 
 Validation rules:
 
@@ -60,7 +67,7 @@ Validation rules:
 
 Validation rules:
 
-- `choice.options` and `multi_choice.options` must be arrays of strings.
+- `choice.options` accepts strings or objects with a `label` and optional `image`. `multi_choice.options` accepts only strings. Labels are limited to 280 characters.
 - `choice.default_option` must be an integer when present.
 - `multi_choice.default_options` must be an array of integers when present.
 - `numeric.min`, `numeric.max`, and `numeric.step` must be numbers when present.
@@ -92,13 +99,13 @@ Validation rules:
 | Type | Required fields | Optional fields |
 | --- | --- | --- |
 | `diff` | `before`, `after` | `filename`, `language` |
-| `before_after` | `before`, `after` | `label` |
+| `before_after` | `before` and `after`, or `before_image` or `after_image` | `label` |
 | `side_by_side` | `left`, `right` | `left_label`, `right_label` |
 | `timeline` | `events` |  |
 
 Validation rules:
 
-- `timeline.events` must be an array.
+- `timeline.events` must be an array of objects with string `timestamp` and `label` fields.
 
 ## Signal Blocks
 
@@ -109,6 +116,8 @@ Validation rules:
 | `progress` | `value` | `max`, `label` |
 | `urgency` | `level` | `message` |
 | `expiration` | `expires_at` | `message` |
+| `row` | `children` | |
+| `column` | `children` | |
 | `section` | `children`, `label` | `collapsible`, `collapsed`, `condition` |
 | `executable` | `label` | `description`, `command`, `condition`, `shell`, `working_directory`, `timeout_seconds`, `strategy`, `approve_children`, `children` |
 

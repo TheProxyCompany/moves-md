@@ -24,10 +24,12 @@ Renderers should tolerate unknown block types.
 
 ## Content Blocks
 
+An empty gallery is valid. Entries are strings or objects with a nonblank `ref`, `content_ref`, `contentRef`, `content_uri`, `contentUri` or `uri`.
+
 | Type | Required fields | Optional fields |
 | --- | --- | --- |
 | `text` | `content` |  |
-| `images` | `images` or `items` | `caption`, `description`; aliases `gallery`, `image_group` |
+| `images` | | `images` or `items`, `caption`, `description`; aliases `gallery`, `image_group` |
 | `info` | `content` | `label` |
 | `image` | `ref` | `caption`, `alt` |
 | `video` | `ref` | `caption` |
@@ -36,7 +38,7 @@ Renderers should tolerate unknown block types.
 | `file` | `ref`, `filename` |  |
 | `data` | `rows` | `headers` |
 | `terminal` | `content` |  |
-| `copyable` | `content` | `label` |
+| `copyable` | `content` | `label`, `verbatim` |
 
 Validation rules:
 
@@ -62,7 +64,7 @@ Validation rules:
 
 Validation rules:
 
-- `choice.options` and `multi_choice.options` must be arrays of strings.
+- `choice.options` accepts strings or objects with a `label` and optional `image`. `multi_choice.options` accepts only strings. Labels are limited to 280 characters.
 - `choice.default_option` must be an integer when present.
 - `multi_choice.default_options` must be an array of integers when present.
 - `numeric.min`, `numeric.max`, and `numeric.step` must be numbers when present.
@@ -100,7 +102,7 @@ Validation rules:
 
 Validation rules:
 
-- `timeline.events` must be an array.
+- `timeline.events` must be an array of objects with string `timestamp` and `label` fields.
 
 ## Signal Blocks
 

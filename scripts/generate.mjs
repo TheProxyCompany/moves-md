@@ -33,7 +33,8 @@ const blocks = block.allOf.map(rule => {
   const { if: condition, then, 'x-aliases': aliases = [] } = block.$defs[name];
   const tag = condition.properties.type;
   if (String(tag.enum ?? tag.const) !== [name, ...aliases].join()) throw Error(name);
-  const required = then.required?.join(', ') ?? then.anyOf.map(option => option.required.join(' and ')).join(' or ');
+  const required = then.required?.join(', ') ?? then.anyOf?.map(option => option.required.join(' and ')).join(' or ')
+    ?? `Optional: ${Object.keys(then.properties).join(', ')}`;
   return { name, required, category: rule['x-category'], aliases: aliases.join(', ') };
 });
 const status = move['x-status-model'];

@@ -460,6 +460,10 @@
           "approve_children": { "enum": ["auto", "yes", "no"] },
           "children": { "type": "array", "items": { "$ref": "https://moves.md/schemas/block.schema.json" } }
         },
+        "dependentRequired": {
+          "strategy": ["children"],
+          "approve_children": ["children"]
+        },
         "not": {
           "required": ["command", "children"]
         }

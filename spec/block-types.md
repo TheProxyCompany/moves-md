@@ -1,8 +1,8 @@
 # Move Block Types
 
-Status: draft.
+Protocol version: 2027-01-01.
 
-This document is the source of truth for Move block types in the public Move Protocol draft.
+The [block schema](../schemas/block.schema.json) defines block types. Layout weight ranges from 1 to 12.
 
 ## Block Shape
 
@@ -27,6 +27,8 @@ Renderers should tolerate unknown block types.
 | Type | Required fields | Optional fields |
 | --- | --- | --- |
 | `text` | `content` |  |
+| `images` | `images` or `items` | `caption`, `description`; aliases `gallery`, `image_group` |
+| `info` | `content` | `label` |
 | `image` | `ref` | `caption`, `alt` |
 | `video` | `ref` | `caption` |
 | `audio` | `ref` | `caption` |
@@ -92,7 +94,7 @@ Validation rules:
 | Type | Required fields | Optional fields |
 | --- | --- | --- |
 | `diff` | `before`, `after` | `filename`, `language` |
-| `before_after` | `before`, `after` | `label` |
+| `before_after` | `before` and `after`, or `before_image` or `after_image` | `label` |
 | `side_by_side` | `left`, `right` | `left_label`, `right_label` |
 | `timeline` | `events` |  |
 
@@ -109,6 +111,8 @@ Validation rules:
 | `progress` | `value` | `max`, `label` |
 | `urgency` | `level` | `message` |
 | `expiration` | `expires_at` | `message` |
+| `row` | `children` | |
+| `column` | `children` | |
 | `section` | `children`, `label` | `collapsible`, `collapsed`, `condition` |
 | `executable` | `label` | `description`, `command`, `condition`, `shell`, `working_directory`, `timeout_seconds`, `strategy`, `approve_children`, `children` |
 

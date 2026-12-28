@@ -1,8 +1,9 @@
+import { documents, envelope, heading, pageFor, schemaPaths, tagline, titles, type PageId } from "./documents";
 import type { JSX } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 
 type SectionId = "overview" | "why" | "blocks" | "spec" | "flow";
-type PageId = "home" | "specification" | "reference";
+
 type BlockCategory = "content" | "input" | "reference" | "change" | "signal";
 type VisualKind =
   | "text"
@@ -241,15 +242,7 @@ function readPageId(): PageId {
     return "home";
   }
 
-  if (window.location.pathname === "/specification") {
-    return "specification";
-  }
-
-  if (window.location.pathname === "/reference") {
-    return "reference";
-  }
-
-  return "home";
+  return pageFor(window.location.pathname) ?? "home";
 }
 
 function Illustration({ kind }: { kind: VisualKind }) {
@@ -357,176 +350,37 @@ function SiteHeader({ activePage, navigatePage, navigate }: NavHandlers & { acti
   );
 }
 
-const moveExample = `{
-  "id": "move_123",
-  "source": "source_abc",
-  "status": "proposed",
-  "title": "Choose the invoice follow-up",
-  "lede": "Acme is 14 days overdue and has not replied to the first reminder. The next message should either preserve the relationship or apply firmer pressure.",
-  "context": "Acme usually pays within a week. The account is worth $48k annually, and their champion is on parental leave until June. Finance wants the invoice cleared this month.",
-  "created_at": "2026-05-02T18:00:00Z",
-  "blocks": [
-    {
-      "id": "recommendation",
-      "type": "text",
-      "content": "Recommended path: send a relationship-preserving reminder to the finance alias, CC the interim sponsor, and set a Friday follow-up."
-    },
-    {
-      "id": "decision",
-      "type": "choice",
-      "question": "What should happen next?",
-      "options": ["Send the softer reminder", "Send the firmer reminder", "Hold until Monday"]
-    }
-  ]
-}`;
-
-const eventExample = `{
-  "type": "move.made",
-  "move_id": "move_123",
-  "source": "source_abc",
-  "created_at": "2026-05-02T18:04:00Z"
-}`;
-
-const envelopeFields = [
-  ["id", "Unique Move id supplied by the agent."],
-  ["source", "Opaque return address supplied by the Move creator."],
-  ["status", "Current Move state. The draft does not define status values."],
-  ["title", "Short human-readable headline."],
-  ["lede", "One or two sentences that state the ask."],
-  ["context", "Background needed to make the decision."],
-  ["blocks", "Ordered array of typed blocks."],
-  ["created_at", "ISO 8601 creation timestamp."],
-  ["made_by", "Actor that acted on the Move."],
-  ["made_at", "ISO 8601 timestamp for the human action."],
-  ["response", "Structured human input keyed by block id."],
-];
-
-const referenceBlocks = [
-  ["text", "content", "Plain explanatory text."],
-  ["url", "href", "A web reference. Add label and context when useful."],
-  ["choice", "question, options", "One selected option."],
-  ["multi_choice", "question, options", "Multiple selected options."],
-  ["ranking", "question, items", "A human-ordered list."],
-  ["toggle", "question", "A boolean decision."],
-  ["freeform", "question", "A short text response."],
-  ["file", "ref, filename", "An attached artifact."],
-  ["snippet", "path, content", "A focused source excerpt."],
-  ["diff", "before, after", "A focused code or text comparison."],
-];
-
-const schemaLinks = [
-  ["Move schema", "/schemas/move.schema.json"],
-  ["Block schema", "/schemas/block.schema.json"],
-  ["Event schema", "/schemas/event.schema.json"],
-  ["Discovery schema", "/schemas/discovery.schema.json"],
-];
-
-function SpecificationPage({ navigatePage, navigate }: NavHandlers) {
+function DocumentPage({ page, navigatePage, navigate }: NavHandlers & { page: Exclude<PageId, "home"> }) {
+  const doc = documents[page];
   return (
     <main>
-      <SiteHeader activePage="specification" navigatePage={navigatePage} navigate={navigate} />
+      <SiteHeader activePage={page} navigatePage={navigatePage} navigate={navigate} />
       <article className="doc-page">
-        <p className="caption">Specification</p>
-        <h1>Specification</h1>
-        <p className="doc-lede">
-          MOVES.md defines the object an agent uses to ask a human for a decision. The event and
-          listener pieces close the loop after the human acts.
-        </p>
-
-        <section>
-          <h2>Move</h2>
-          <p>
-            A Move is a durable artifact asking for human judgment. It packages the ask, the
-            relevant context, the evidence, and the controls into a shape a product can render.
-          </p>
-          <ul>
-            <li><strong>Envelope:</strong> identity, title, lede, context, status, blocks, and response.</li>
-            <li><strong>Blocks:</strong> typed pieces of evidence, controls, references, changes, and signals.</li>
-            <li><strong>Responses:</strong> structured human input keyed by block id.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>Event and listener</h2>
-          <p>
-            When a human makes a Move, the system can emit `move.made`. A Listener receives the
-            Event, recognizes what it cares about, and decides how to continue. The Event is a wake
-            signal, not the full state of the Move.
-          </p>
-        </section>
-
-        <section>
-          <h2>Rendering</h2>
-          <p>
-            A renderer should derive the UI from the blocks. Choices become buttons, rankings become
-            ordered lists, toggles become switches, diffs become comparisons, and evidence remains
-            attached to the decision.
-          </p>
-        </section>
-      </article>
-    </main>
-  );
-}
-
-function ReferencePage({ navigatePage, navigate }: NavHandlers) {
-  return (
-    <main>
-      <SiteHeader activePage="reference" navigatePage={navigatePage} navigate={navigate} />
-      <article className="doc-page">
-        <p className="caption">Reference</p>
-        <h1>Reference</h1>
-        <p className="doc-lede">
-          Start from the object shape, then use the schemas for the exact field contract.
-        </p>
-
-        <section>
-          <h2>Move object</h2>
-          <pre><code>{moveExample}</code></pre>
-        </section>
-
-        <section>
-          <h2>Event object</h2>
-          <pre><code>{eventExample}</code></pre>
-        </section>
-
-        <section>
-          <h2>Schemas</h2>
-          <div className="reference-table compact">
-            {schemaLinks.map(([label, href]) => (
-              <div key={href}>
-                <code>{label}</code>
-                <span>
-                  <a href={href}>{href}</a>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <h2>Envelope fields</h2>
-          <div className="reference-table compact">
-            {envelopeFields.map(([field, description]) => (
-              <div key={field}>
-                <code>{field}</code>
-                <span>{description}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <h2>Block fields</h2>
-          <div className="reference-table block-fields">
-            {referenceBlocks.map(([type, required, description]) => (
-              <div key={type}>
-                <code>{type}</code>
-                <span><strong>{required}</strong></span>
-                <span>{description}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <p className="caption">{heading}</p>
+        <h1>{titles[page]}</h1>
+        <p className="doc-lede">{tagline}</p>
+        <p>{envelope}</p>
+        <nav aria-label="Documentation">
+          {(Object.keys(documents) as Array<keyof typeof documents>).map(id =>
+            <a key={id} href={`/${id}`} aria-current={page === id ? "page" : undefined}
+              onClick={event => navigatePage(event, id)}>{titles[id]}</a>)}
+        </nav>
+        {"summary" in doc && <p>{doc.summary}</p>}
+        {"changes" in doc && doc.changes.map(line => line.startsWith("## ")
+          ? <h2>{line.slice(3)}</h2> : line && <p>{line.replace(/^- /, "")}</p>)}
+        {"callbacks" in doc && <p>{doc.callbacks}</p>}
+        {"lifecycle" in doc && <section><h2>Status</h2><p>{doc.lifecycle}</p></section>}
+        {"fields" in doc && <section><h2>Envelope fields</h2>
+          <dl>{doc.fields.map(field => <div key={field.name}><dt><code>{field.name}</code></dt><dd>{field.description}</dd></div>)}</dl>
+        </section>}
+        {"blocks" in doc && <section><h2>Block fields</h2>
+          <dl>{doc.blocks.map(block => <div key={block.name}>
+            <dt><code>{block.name}</code></dt><dd>{block.category}: {block.required}{block.aliases && ` (aliases: ${block.aliases})`}</dd>
+          </div>)}</dl>
+        </section>}
+        {"moveExample" in doc && <section><h2>Move</h2><pre><code>{doc.moveExample}</code></pre>
+          <h2>Event</h2><pre><code>{doc.eventExample}</code></pre></section>}
+        <section><h2>Schemas</h2><ul>{schemaPaths.map(path => <li key={path}><a href={path}>{path}</a></li>)}</ul></section>
       </article>
     </main>
   );
@@ -564,7 +418,7 @@ export default function App() {
 
   useEffect(() => {
     const pageTitle =
-      pageId === "specification" ? "Specification" : pageId === "reference" ? "Reference" : navItems.find((item) => item.id === sectionId)?.label;
+      pageId !== "home" ? titles[pageId] : navItems.find((item) => item.id === sectionId)?.label;
     document.title = pageTitle === "Overview" ? "MOVES.md" : `${pageTitle} - MOVES.md`;
   }, [pageId, sectionId]);
 
@@ -613,12 +467,8 @@ export default function App() {
     document.getElementById(nextId)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  if (pageId === "specification") {
-    return <SpecificationPage navigatePage={navigatePage} navigate={navigate} />;
-  }
-
-  if (pageId === "reference") {
-    return <ReferencePage navigatePage={navigatePage} navigate={navigate} />;
+  if (pageId !== "home") {
+    return <DocumentPage page={pageId} navigatePage={navigatePage} navigate={navigate} />;
   }
 
   return (
@@ -626,12 +476,9 @@ export default function App() {
       <SiteHeader activePage="home" navigatePage={navigatePage} navigate={navigate} />
 
       <section className="hero" id="overview">
-        <p className="caption">Open format for agent proposals</p>
-        <h1>Moves are how agents ask humans to make decisions.</h1>
-        <p className="intro">
-          A Move packages the situation, the evidence, and the control surface. It is the moment
-          where background agent work turns into a clear human call.
-        </p>
+        <p className="caption">{heading}</p>
+        <h1>{tagline}</h1>
+        <p className="intro">{envelope}</p>
       </section>
 
       <section className="article" id="why">
@@ -711,8 +558,8 @@ export default function App() {
       <section className="article spec" id="spec">
         <div className="spec-head">
           <div>
-            <p className="caption">Specification</p>
-            <h2>The full specification defines the contract.</h2>
+            <p className="caption">{heading}</p>
+            <h2>Move envelope</h2>
             <p>
               The overview is deliberately selective. The specification is the source of truth for
               the Move object, block schema, response shape, Event object, and listener semantics.

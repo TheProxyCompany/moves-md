@@ -665,11 +665,34 @@ footer {
 
 .doc-page {
   max-width: 980px;
+  overflow-wrap: anywhere;
   padding: clamp(62px, 9vw, 112px) clamp(20px, 5vw, 76px);
 }
 
 .doc-page h1 {
   max-width: 880px;
+  font-size: clamp(2rem, 11vw, 4.6rem);
+}
+
+.doc-page nav {
+  margin: 22px 0;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.doc-page nav a {
+  border: none;
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #024645;
+}
+
+.doc-page nav a:hover,
+.doc-page nav a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
 .doc-lede,
@@ -717,24 +740,15 @@ footer {
   overflow-wrap: anywhere;
 }
 
-.reference-table {
+.doc-page dl div {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 22px;
+  grid-template-columns: minmax(8rem, 28%) 1fr;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(2, 70, 69, 0.18);
 }
 
-.reference-table div {
-  display: grid;
-  gap: 8px;
-  border: 1px solid rgba(2, 70, 69, 0.14);
-  border-radius: 10px;
-  background: rgba(244, 240, 223, 0.42);
-  padding: 14px;
-}
-
-.reference-table span {
-  color: rgba(2, 70, 69, 0.76);
+.doc-page dd {
+  margin: 0;
   line-height: 1.5;
 }
 
@@ -811,10 +825,6 @@ footer {
   .block-grid,
   .fact-list,
   .flow-steps {
-    grid-template-columns: 1fr;
-  }
-
-  .reference-table {
     grid-template-columns: 1fr;
   }
 }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://moves.md/schemas/block.schema.json",
   "title": "Move Block",
-  "description": "A typed block inside a Move.",
+  "description": "A typed block inside a Move. Encode all integer fields as whole-number JSON tokens without decimal points or exponents.",
   "type": "object",
   "required": ["type"],
   "properties": {
@@ -14,7 +14,7 @@
         "callback": { "$ref": "#/$defs/callbackTarget" }
       }
     },
-    "weight": { "type": "integer", "minimum": 1, "maximum": 12 },
+    "weight": { "type": "integer", "description": "Optional layout weight (1 to 12 recommended). Whole digits only, with no decimal point or exponent." },
     "id": { "type": "string" },
     "type": { "type": "string", "minLength": 1 },
     "required": { "type": "boolean" }
@@ -106,7 +106,7 @@
             "method": {"type": "string", "pattern": "^([Gg][Ee][Tt]|[Pp][Oo][Ss][Tt]|[Pp][Uu][Tt]|[Pp][Aa][Tt][Cc][Hh]|[Dd][Ee][Ll][Ee][Tt][Ee])$"},
             "headers": {"type": "object", "additionalProperties": {"type": "string"}},
             "body_template": {"type": "string"},
-            "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120}
+            "timeout_seconds": {"type": "integer", "description": "Whole digits only, with no decimal point or exponent.", "minimum": 1, "maximum": 120}
           }
         },
         {
@@ -131,7 +131,7 @@
             "command": {"type": "string"},
             "working_directory": {"type": "string"},
             "shell": {"type": "string"},
-            "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 600}
+            "timeout_seconds": {"type": "integer", "description": "Whole digits only, with no decimal point or exponent.", "minimum": 1, "maximum": 600}
           }
         }
       ]
@@ -245,8 +245,8 @@
     "textHighlight": {
       "type": "object",
       "properties": {
-        "start": { "type": "integer" }, "end": { "type": "integer" }, "line": { "type": "integer" },
-        "start_line": { "type": "integer" }, "end_line": { "type": "integer" },
+        "start": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "end": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." },
+        "start_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "end_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." },
         "match": { "type": "string" }, "style": { "type": "string" }
       }
     },
@@ -317,11 +317,11 @@
     },
     "choice": {
       "if": { "properties": { "type": { "const": "choice" } }, "required": ["type"] },
-      "then": { "required": ["question", "options"], "properties": { "question": { "type": "string" }, "options": { "type": "array", "items": { "$ref": "#/$defs/choiceOption" } }, "default_option": { "type": "integer" } } }
+      "then": { "required": ["question", "options"], "properties": { "question": { "type": "string" }, "options": { "type": "array", "items": { "$ref": "#/$defs/choiceOption" } }, "default_option": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." } } }
     },
     "multi_choice": {
       "if": { "properties": { "type": { "const": "multi_choice" } }, "required": ["type"] },
-      "then": { "required": ["question", "options"], "properties": { "question": { "type": "string" }, "options": { "type": "array", "items": { "$ref": "#/$defs/optionLabel" } }, "default_options": { "type": "array", "items": { "type": "integer" } } } }
+      "then": { "required": ["question", "options"], "properties": { "question": { "type": "string" }, "options": { "type": "array", "items": { "$ref": "#/$defs/optionLabel" } }, "default_options": { "type": "array", "items": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." } } } }
     },
     "freeform": {
       "if": { "properties": { "type": { "const": "freeform" } }, "required": ["type"] },
@@ -357,7 +357,7 @@
     },
     "rating": {
       "if": { "properties": { "type": { "const": "rating" } }, "required": ["type"] },
-      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "max": { "type": "integer" }, "default_option": { "type": "integer" } } }
+      "then": { "required": ["question"], "properties": { "question": { "type": "string" }, "max": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "default_option": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." } } }
     },
     "native_view": {
       "if": { "properties": { "type": { "const": "native_view" } }, "required": ["type"] },
@@ -389,7 +389,7 @@
     },
     "snippet": {
       "if": { "properties": { "type": { "const": "snippet" } }, "required": ["type"] },
-      "then": { "required": ["path", "content"], "properties": { "path": { "type": "string" }, "content": { "type": "string" }, "start_line": { "type": "integer" }, "end_line": { "type": "integer" }, "language": { "type": "string" }, "highlights": { "type": "array", "items": { "$ref": "#/$defs/textHighlight" } } } }
+      "then": { "required": ["path", "content"], "properties": { "path": { "type": "string" }, "content": { "type": "string" }, "start_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "end_line": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent." }, "language": { "type": "string" }, "highlights": { "type": "array", "items": { "$ref": "#/$defs/textHighlight" } } } }
     },
     "excerpt": {
       "if": { "properties": { "type": { "const": "excerpt" } }, "required": ["type"] },
@@ -455,7 +455,7 @@
           "condition": { "type": "string" },
           "shell": { "type": "string" },
           "working_directory": { "type": "string" },
-          "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 600 },
+          "timeout_seconds": { "type": "integer", "description": "Whole digits only, with no decimal point or exponent.", "minimum": 1, "maximum": 600 },
           "strategy": { "enum": ["sequence", "parallel"] },
           "approve_children": { "enum": ["auto", "yes", "no"] },
           "children": { "type": "array", "items": { "$ref": "https://moves.md/schemas/block.schema.json" } }

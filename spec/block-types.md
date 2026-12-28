@@ -2,9 +2,11 @@
 
 Protocol version: 2027-01-01.
 
-The [block schema](../schemas/block.schema.json) defines block types. Layout weight ranges from 1 to 12.
+The [block schema](../schemas/block.schema.json) defines block types.
 
 ## Block Shape
+
+Encode every integer field as a whole-number JSON token without decimal points or exponents (for example `1`, not `1.0` or `1e0`). JSON Schema checks the numeric value, but Grand Central also checks the token format for fields such as `timeout_seconds`.
 
 Every block must be a JSON object with a `type` string.
 
@@ -16,6 +18,7 @@ Any block may include:
 | --- | --- |
 | `id` | Stable block id. Required when response data needs to refer to this block. |
 | `type` | Block type. Required. |
+| `weight` | Optional layout weight. The schema accepts any integer; 1 to 12 is recommended. |
 | `required` | Boolean marker for human input requirements. |
 
 Receivers must ignore unknown fields.

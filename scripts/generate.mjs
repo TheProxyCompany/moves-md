@@ -59,5 +59,5 @@ Send protocol_version first. Unversioned Moves remain valid. For offline validat
 
 ${lifecycle}
 
-See [block types](block-types.md), [HTTP transport](http.md) and [changes](../CHANGELOG.md).
+See [block types](block-types.md), [HTTP transport](http.md), [changes](../CHANGELOG.md), the reference runtime [Proxy](https://proxy.ing/llms.txt) (Proxy: a harness for the human), and the public [proxy-moves skill](https://raw.githubusercontent.com/TheProxyCompany/skills/main/skills/proxy-moves/SKILL.md).
 `);

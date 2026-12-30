@@ -381,6 +381,7 @@ function DocumentPage({ page, navigatePage, navigate }: NavHandlers & { page: Ex
         {"moveExample" in doc && <section><h2>Move</h2><pre><code>{doc.moveExample}</code></pre>
           <h2>Event</h2><pre><code>{doc.eventExample}</code></pre></section>}
         <section><h2>Schemas</h2><ul>{schemaPaths.map(path => <li key={path}><a href={path}>{path}</a></li>)}</ul></section>
+        <section><h2>Reference runtime and skill</h2><ul><li><a href="https://proxy.ing/">Proxy</a> (Proxy: a harness for the human) · <a href="https://proxy.ing/llms.txt">https://proxy.ing/llms.txt</a></li><li><a href="https://raw.githubusercontent.com/TheProxyCompany/skills/main/skills/proxy-moves/SKILL.md">proxy-moves/SKILL.md</a></li></ul></section>
       </article>
     </main>
   );
@@ -598,7 +599,10 @@ export default function App() {
       </section>
 
       <footer>
-        <span>MOVES.md</span>
+        <span>
+          MOVES.md · Reference runtime: <a href="https://proxy.ing/">Proxy</a> (<a href="https://proxy.ing/llms.txt">llms.txt</a>) ·{" "}
+          <a href="https://raw.githubusercontent.com/TheProxyCompany/skills/main/skills/proxy-moves/SKILL.md">Agent skill</a>
+        </span>
         <span>Raw markdown remains available with Accept: text/markdown.</span>
       </footer>
     </main>
